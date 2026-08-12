@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguyễn [Tên] — Nghiên cứu & Nhiếp ảnh</title>
+<meta name="description" content="Trang cá nhân — hai vai trò, một con người.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== Design tokens ===== */
+  :root{
+    --bg:        #faf9f6;
+    --ink:       #16181a;
+    --muted:     #6b6a66;
+    --hairline:  #dad7cf;
+    --research:  #35506b;
+    --research-tint: #eef1f4;
+    --photo:     #a8532a;
+    --photo-tint: #f6ede6;
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --ease: cubic-bezier(.65,0,.35,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  :focus-visible{
+    outline:2px solid var(--ink);
+    outline-offset:3px;
+  }
+
+  /* ===== Layout shell ===== */
+  .stage{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ===== Header / hero ===== */
+  .hero{
+    text-align:center;
+    padding:5.5rem 1.5rem 2.5rem;
+  }
+  .hero .eyebrow{
+    font-family:var(--mono);
+    font-size:0.7rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 1.1rem;
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(2.2rem, 6vw, 3.6rem);
+    margin:0 0 0.6rem;
+    letter-spacing:-0.01em;
+  }
+  .hero p{
+    font-family:var(--display);
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(1rem, 2vw, 1.2rem);
+    color:var(--muted);
+    margin:0;
+  }
+
+  /* connecting motif: settling curve -> aperture blades, one continuous line */
+  .motif{
+    display:block;
+    width:min(720px, 90%);
+    height:auto;
+    margin:2.2rem auto 0;
+  }
+  .motif path{
+    fill:none;
+    stroke:var(--ink);
+    stroke-width:1.1;
+    stroke-linecap:round;
+    stroke-dasharray:900;
+    stroke-dashoffset:900;
+    animation:draw 1.6s var(--ease) forwards 0.2s;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  /* ===== Picker panels ===== */
+  .picker{
+    flex:1;
+    display:flex;
+    border-top:1px solid var(--hairline);
+  }
+  .panel{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:1.1rem;
+    padding:4rem 2rem;
+    background:none;
+    border:none;
+    cursor:pointer;
+    position:relative;
+    text-align:center;
+    transition:background-color .35s var(--ease);
+  }
+  .panel + .panel{ border-left:1px solid var(--hairline); }
+  .panel:hover, .panel:focus-visible{ background:var(--panel-tint); }
+  .panel--research{ --panel-tint:var(--research-tint); }
+  .panel--photo{ --panel-tint:var(--photo-tint); }
+
+  .panel svg{ width:64px; height:40px; }
+  .panel--research svg{ stroke:var(--research); }
+  .panel--photo svg{ stroke:var(--photo); }
+  .panel svg *{ fill:none; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+
+  .panel .role{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:1.6rem;
+    margin:0;
+  }
+  .panel .desc{
+    font-family:var(--mono);
+    font-size:0.8rem;
+    color:var(--muted);
+    max-width:22ch;
+    margin:0;
+  }
+  .panel .go{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    opacity:0;
+    transform:translateY(4px);
+    transition:opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .panel--research .go{ color:var(--research); }
+  .panel--photo .go{ color:var(--photo); }
+  .panel:hover .go, .panel:focus-visible .go{ opacity:1; transform:translateY(0); }
+
+  @media (max-width: 640px){
+    .picker{ flex-direction:column; }
+    .panel + .panel{ border-left:none; border-top:1px solid var(--hairline); }
+  }
+
+  /* ===== Detail views ===== */
+  .view{
+    display:none;
+    flex:1;
+    padding:0 1.5rem 5rem;
+  }
+  .view.is-active{
+    display:block;
+    animation:rise .5s var(--ease) both;
+  }
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .view-inner{
+    max-width:880px;
+    margin:0 auto;
+  }
+
+  .crumb{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    font-family:var(--mono);
+    font-size:0.75rem;
+    color:var(--muted);
+    padding:2rem 0 3rem;
+  }
+  .crumb button{
+    background:none;
+    border:1px solid var(--hairline);
+    border-radius:999px;
+    padding:0.4rem 0.9rem;
+    color:var(--ink);
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:0.72rem;
+    transition:border-color .2s;
+  }
+  .crumb button:hover{ border-color:var(--ink); }
+
+  .view h2{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(2rem, 4vw, 2.8rem);
+    margin:0 0 0.9rem;
+  }
+  .view .lede{
+    font-size:1.02rem;
+    line-height:1.7;
+    color:#3a3a38;
+    max-width:60ch;
+    margin:0 0 3rem;
+  }
+  .accent-research .lede,
+  .accent-research h2{ /* color left neutral for readability, accent used sparingly below */ }
+
+  .tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:0.68rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:0.25rem 0.6rem;
+    border-radius:4px;
+    margin-bottom:0.9rem;
+  }
+  .accent-research .tag{ background:var(--research-tint); color:var(--research); }
+  .accent-photo .tag{ background:var(--photo-tint); color:var(--photo); }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--hairline);
+    border:1px solid var(--hairline);
+  }
+  @media (max-width:700px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--bg);
+    padding:1.6rem;
+    min-height:190px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .card .n{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    color:var(--muted);
+  }
+  .card .t{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:1.15rem;
+    margin:0.9rem 0 0.3rem;
+  }
+  .card .m{
+    font-size:0.88rem;
+    color:var(--muted);
+    margin:0;
+  }
+
+  .contact{
+    margin-top:3.2rem;
+    padding-top:1.6rem;
+    border-top:1px solid var(--hairline);
+    font-family:var(--mono);
+    font-size:0.8rem;
+    color:var(--muted);
+    display:flex;
+    gap:1.4rem;
+    flex-wrap:wrap;
+  }
+  .contact a{ color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+
+  footer.site{
+    text-align:center;
+    font-family:var(--mono);
+    font-size:0.68rem;
+    color:var(--muted);
+    padding:2rem 0 2.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    .motif path{ stroke-dashoffset:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ===== Picker (default state) ===== -->
+  <section id="picker-state">
+    <header class="hero">
+      <p class="eyebrow">Xin chào</p>
+      <h1>Nguyễn [Tên]</h1>
+      <p>hai cách nhìn, cùng một người</p>
+
+      <svg class="motif" viewBox="0 0 800 70" aria-hidden="true">
+        <path d="M20,50 C 90,10 140,10 190,50 C 230,78 260,78 300,50
+                 C 340,22 370,35 400,40
+                 L 460,35 L 500,45 L 540,20 L 560,55 L 590,25 L 610,45
+                 L 640,30 L 660,45 L 690,35 L 710,42 L 740,38 L 780,40"/>
+      </svg>
+    </header>
+
+    <nav class="picker" aria-label="Chọn vai trò">
+      <button class="panel panel--research" data-target="research-view" aria-controls="research-view">
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <path d="M2,32 C 16,4 24,4 32,32 C 38,50 46,50 52,32 C 55,22 58,26 62,24"/>
+        </svg>
+        <h2 class="role">Nghiên cứu</h2>
+        <p class="desc">Kỹ thuật điều khiển & hệ thống năng lượng</p>
+        <span class="go">Xem hồ sơ nghiên cứu →</span>
+      </button>
+
+      <button class="panel panel--photo" data-target="photo-view" aria-controls="photo-view">
+        <svg viewBox="0 0 64 40" aria-hidden="true">
+          <circle cx="32" cy="20" r="17"/>
+          <circle cx="32" cy="20" r="11"/>
+          <circle cx="32" cy="20" r="4.5"/>
+          <path d="M32,3 L32,9 M32,31 L32,37 M15,20 L21,20 M43,20 L49,20
+                    M20,8 L24,12 M44,8 L40,12 M20,32 L24,28 M44,32 L40,28"/>
+          <path d="M22,12 A14,14 0 0 1 30,7" opacity="0.55"/>
+        </svg>
+        <h2 class="role">Nhiếp ảnh</h2>
+        <p class="desc">Ánh sáng, khoảnh khắc, đời thường</p>
+        <span class="go">Xem bộ ảnh →</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ===== Research detail view ===== -->
+  <section id="research-view" class="view accent-research">
+    <div class="view-inner">
+      <p class="crumb">
+        <button type="button" data-back>← Cả hai vai trò</button>
+        <span>Nguyễn [Tên] / Nghiên cứu</span>
+      </p>
+      <span class="tag">Placeholder</span>
+      <h2>Kỹ thuật điều khiển & hệ thống năng lượng</h2>
+      <p class="lede">
+        [Thay bằng 2–3 câu giới thiệu thật: bạn nghiên cứu gì, ở đâu, và điều gì
+        khiến hướng đi này thú vị với bạn. Ví dụ: chức danh, đơn vị công tác, lĩnh vực chính.]
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <span class="n">Đề tài 01</span>
+          <div>
+            <h3 class="t">[Tên đề tài / bài báo]</h3>
+            <p class="m">[Một dòng mô tả ngắn — tạp chí, năm, hoặc vai trò của bạn]</p>
+          </div>
+        </article>
+        <article class="card">
+          <span class="n">Đề tài 02</span>
+          <div>
+            <h3 class="t">[Tên đề tài / bài báo]</h3>
+            <p class="m">[Một dòng mô tả ngắn]</p>
+          </div>
+        </article>
+        <article class="card">
+          <span class="n">Đề tài 03</span>
+          <div>
+            <h3 class="t">[Tên đề tài / bài báo]</h3>
+            <p class="m">[Một dòng mô tả ngắn]</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="contact">
+        <span>Email: [email học thuật]</span>
+        <a href="#">Google Scholar</a>
+        <a href="#">CV</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Photography detail view ===== -->
+  <section id="photo-view" class="view accent-photo">
+    <div class="view-inner">
+      <p class="crumb">
+        <button type="button" data-back>← Cả hai vai trò</button>
+        <span>Nguyễn [Tên] / Nhiếp ảnh</span>
+      </p>
+      <span class="tag">Placeholder</span>
+      <h2>Ánh sáng, khoảnh khắc, đời thường</h2>
+      <p class="lede">
+        [Thay bằng 2–3 câu giới thiệu thật: bạn chụp gì, thể loại yêu thích,
+        thiết bị hay dùng, hoặc điều bạn muốn người xem cảm nhận.]
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <span class="n">Series 01</span>
+          <div>
+            <h3 class="t">[Tên bộ ảnh]</h3>
+            <p class="m">[Địa điểm / thể loại — sẽ thay bằng ảnh thật]</p>
+          </div>
+        </article>
+        <article class="card">
+          <span class="n">Series 02</span>
+          <div>
+            <h3 class="t">[Tên bộ ảnh]</h3>
+            <p class="m">[Địa điểm / thể loại]</p>
+          </div>
+        </article>
+        <article class="card">
+          <span class="n">Series 03</span>
+          <div>
+            <h3 class="t">[Tên bộ ảnh]</h3>
+            <p class="m">[Địa điểm / thể loại]</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="contact">
+        <span>Email: [email liên hệ]</span>
+        <a href="#">Instagram</a>
+        <a href="#">Behance / Flickr</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">© <span id="year"></span> Nguyễn [Tên]</footer>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var panels = document.querySelectorAll('.panel');
+  var backs  = document.querySelectorAll('[data-back]');
+  var picker = document.getElementById('picker-state');
+  var views  = document.querySelectorAll('.view');
+
+  function showView(id){
+    picker.style.display = 'none';
+    views.forEach(function(v){ v.classList.toggle('is-active', v.id === id); });
+    document.getElementById(id).scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function showPicker(){
+    views.forEach(function(v){ v.classList.remove('is-active'); });
+    picker.style.display = '';
+    picker.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  panels.forEach(function(p){
+    p.addEventListener('click', function(){ showView(p.dataset.target); });
+  });
+  backs.forEach(function(b){
+    b.addEventListener('click', showPicker);
+  });
+</script>
+
+</body>
+</html>
